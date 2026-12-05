@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#183d2b">
+<title>Forest Pilot</title>
+<style>
+:root{--green:#183d2b;--green2:#28583d;--lime:#a7c957;--bg:#f3f5f1;--card:#fff;--text:#1e2922;--muted:#68756c;--line:#dfe6de;--danger:#a83232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,var(--green),#315f40);color:white;padding:22px 18px 18px}
+.head{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:25px;letter-spacing:.5px}header p{margin:4px 0 0;color:#dce9df;font-size:13px}
+.badge{background:#ffffff20;border:1px solid #ffffff45;padding:7px 10px;border-radius:20px;font-size:12px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px max(14px,calc((100% - 1100px)/2));background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;border:0;background:#edf2ed;color:var(--green);padding:10px 14px;border-radius:10px;font-weight:650}
+nav button.active{background:var(--green);color:white}
+main{max-width:1100px;margin:20px auto;padding:0 14px 40px}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:20px;margin:0 0 15px;color:var(--green)}h3{margin:0 0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 2px 8px #183d2b08}
+.stat small{color:var(--muted);display:block}.stat strong{font-size:25px;color:var(--green);display:block;margin-top:5px}
+.card{margin-bottom:14px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:650;color:#425147;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ccd7cc;border-radius:9px;background:#fff;color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #a7c95780;border-color:var(--green2)}
+textarea{min-height:70px;resize:vertical}
+.field.full{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button.primary,button.secondary,button.danger{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:#fff}.secondary{background:#e8efe8;color:var(--green)}.danger{background:#f8e9e9;color:var(--danger)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:700}
+.tablewrap{overflow:auto}.muted{color:var(--muted);font-size:13px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.pill{display:inline-block;background:#eaf1e9;color:var(--green);border-radius:20px;padding:3px 8px;font-size:12px}
+.essence-row{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;margin:8px 0;align-items:end}.essence-row button{padding:10px;border:0;border-radius:8px;background:#f8e9e9;color:var(--danger)}
+.notice{background:#f0f5e8;border:1px solid #dce8c9;padding:12px;border-radius:10px;color:#405333;font-size:13px;margin-bottom:14px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.head{align-items:flex-start}.badge{display:none}main{margin-top:14px}.essence-row{grid-template-columns:1fr 1fr}.essence-row button{grid-column:2}}
+@media(min-width:900px){.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>🌲 FOREST PILOT</h1><p>Suivi de production · Chantiers · Équipes · Machines</p></div><span class="badge">Version 1 · Données sur cet appareil</span></div></header>
+<nav id="nav">
+<button class="active" data-tab="dashboard">Tableau de bord</button>
+<button data-tab="saisie">Saisie journée</button>
+<button data-tab="agenda">Agenda & historique</button>
+<button data-tab="chantiers">Chantiers</button>
+<button data-tab="bucherons">Bûcherons</button>
+<button data-tab="exports">Exports</button>
+</nav>
+<main>
+<section id="dashboard" class="panel active">
+<h2>Vue d'ensemble</h2>
+<div class="grid">
+<div class="stat"><small>Jours-personnes</small><strong id="s-days">0</strong></div>
+<div class="stat"><small>Grumes sorties</small><strong id="s-logs">0</strong></div>
+<div class="stat"><small>Volume total</small><strong id="s-volume">0 m³</strong></div>
+<div class="stat"><small>Câblages</small><strong id="s-cables">0</strong></div>
+<div class="stat"><small>Heures machines</small><strong id="s-hours">0 h</strong></div>
+<div class="stat"><small>Rendement moyen</small><strong id="s-rate">0 m³/j</strong></div>
+<div class="stat"><small>Chantiers actifs</small><strong id="s-sites">0</strong></div>
+<div class="stat"><small>Journées saisies</small><strong id="s-entries">0</strong></div>
+</div>
+<div class="two">
+<div class="card"><h3>Dernières journées</h3><div id="recent"></div></div>
+<div class="card"><h3>Production par machine</h3><div id="machines-summary"></div></div>
+</div>
+<div class="card"><h3>Production par bûcheron</h3><div id="worker-summary"></div></div>
+</section>
+
+<section id="saisie" class="panel">
+<h2 id="entry-title">Nouvelle journée de travail</h2>
+<div class="notice">Une fiche correspond à une journée de chantier. Si plusieurs bûcherons sont présents, sélectionne-les tous : le nombre de jours-personnes sera calculé automatiquement. La production saisie reste globale pour la journée.</div>
+<form id="entry-form" class="card">
+<input type="hidden" id="entry-id">
+<div class="formgrid">
+<div class="field"><label for="date">Date *</label><input id="date" type="date" required></div>
+<div class="field"><label for="site">Chantier *</label><select id="site" required></select></div>
+<div class="field"><label for="machine">Machine *</label><select id="machine" required><option value="">Choisir…</option><option>Porteur</option><option>Abatteuse</option><option>Timberjac</option><option>Franklin</option><option>HSM</option></select></div>
+<div class="field"><label for="workers">Bûcheron(s) présent(s) *</label><select id="workers" multiple size="4"></select><span class="muted">Sur iPhone : touche pour sélectionner plusieurs noms.</span></div>
+<div class="field"><label for="logs">Nombre total de grumes</label><input id="logs" type="number" min="0" step="1" value="0"></div>
+<div class="field"><label for="cables">Nombre de câblages</label><input id="cables" type="number" min="0" step="1" value="0"></div>
+<div class="field"><label for="hours">Heures machine</label><input id="hours" type="number" min="0" step="0.5" value="0"></div>
+<div class="field"><label for="volume">Volume total (m³)</label><input id="volume" type="number" min="0" step="0.01" placeholder="Facultatif"></div>
+<div class="field full"><label>Détail facultatif par essence</label><div id="essences"></div><button type="button" class="secondary" id="add-essence">+ Ajouter une essence</button></div>
+<div class="field full"><label for="notes">Commentaires</label><textarea id="notes" placeholder="Météo, panne, particularités du chantier…"></textarea></div>
+</div>
+<div class="actions"><button class="primary" type="submit">Enregistrer la journée</button><button class="secondary" type="button" id="reset-form">Effacer</button></div>
+</form>
+</section>
+
+<section id="agenda" class="panel">
+<div class="row"><h2>Agenda & historique</h2><input id="filter-month" type="month" style="max-width:170px"></div>
+<div class="card"><div class="tablewrap" id="history"></div></div>
+</section>
+
+<section id="chantiers" class="panel">
+<h2>Gestion des chantiers</h2>
+<div class="two">
+<form id="site-form" class="card">
+<h3>Créer un chantier</h3><input type="hidden" id="site-id">
+<div class="field"><label>Nom du chantier *</label><input id="site-name" required placeholder="Ex. Forêt de…"></div>
+<div class="field" style="margin-top:10px"><label>Commune / localisation</label><input id="site-place" placeholder="Commune"></div>
+<div class="formgrid" style="margin-top:10px">
+<div><label>Date de début</label><input id="site-start" type="date"></div>
+<div><label>Date de fin</label><input id="site-end" type="date"></div>
+</div>
+<div class="actions"><button class="primary">Enregistrer le chantier</button><button class="secondary" type="reset" id="site-reset">Effacer</button></div>
+</form>
+<div class="card"><h3>Chantiers enregistrés</h3><div id="site-list"></div></div>
+</div>
+</section>
+
+<section id="bucherons" class="panel">
+<h2>Gestion des bûcherons</h2>
+<div class="two">
+<form id="worker-form" class="card">
+<h3>Ajouter un bûcheron</h3><input type="hidden" id="worker-id">
+<label>Nom et prénom *</label><input id="worker-name" required placeholder="Nom Prénom">
+<div class="actions"><button class="primary">Enregistrer</button><button type="reset" class="secondary" id="worker-reset">Effacer</button></div>
+</form>
+<div class="card"><h3>Équipe enregistrée</h3><div id="worker-list"></div></div>
+</div>
+</section>
+
+<section id="exports" class="panel">
+<h2>Exports & sauvegarde</h2>
+<div class="card">
+<h3>Exporter les données</h3><p class="muted">Télécharge les journées et les bilans au format CSV, ouvrable avec Excel. Les fichiers sont séparés pour faciliter les analyses.</p>
+<div class="actions"><button class="primary" id="export-entries">Exporter les journées (Excel/CSV)</button><button class="secondary" id="export-sites">Exporter les chantiers</button><button class="secondary" id="export-workers">Exporter les bûcherons</button></div>
+</div>
+<div class="card">
+<h3>Sauvegarde complète</h3><p class="muted">La sauvegarde contient toutes les fiches, les chantiers et les bûcherons. Conserve ce fichier pour restaurer tes données sur cet appareil.</p>
+<div class="actions"><button class="primary" id="backup">Télécharger la sauvegarde</button><label class="secondary" style="display:inline-flex;align-items:center;cursor:pointer">Importer une sauvegarde<input type="file" id="restore" accept="application/json" hidden></label></div>
+</div>
+<div class="notice">Important : cette première version stocke les données dans le navigateur de cet appareil. Pense à télécharger régulièrement une sauvegarde. La synchronisation entre plusieurs appareils et les comptes utilisateurs pourront être ajoutés dans une prochaine version.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem('fp_'+k))||d}catch{return d}};
+const set=(k,v)=>localStorage.setItem('fp_'+k,JSON.stringify(v));
+let entries=get('entries'),sites=get('sites'),workers=get('workers');
+const machines=['Porteur','Abatteuse','Timberjac','Franklin','HSM'];
+const essencesList=['Chêne','Hêtre','Châtaignier','Douglas','Épicéa','Pin','Peuplier','Autre'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:2});
+function save(){set('entries',entries);set('sites',sites);set('workers',workers);render()}
+function show(tab){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='saisie')refreshSelects()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function refreshSelects(){
+$('site').innerHTML='<option value="">Choisir…</option>'+sites.map(s=>`<option value="${s.id}">${esc(s.name)}${s.place?' — '+esc(s.place):''}</option>`).join('');
+$('workers').innerHTML=workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');
+}
+function addEssence(data={}){const div=document.createElement('div');div.className='essence-row';div.innerHTML=`<div><label>Essence</label><select class="e-name">${essencesList.map(e=>`<option ${data.name===e?'selected':''}>${e}</option>`).join('')}</select></div><div><label>Grumes</label><input class="e-logs" type="number" min="0" step="1" value="${data.logs??0}"></div><div><label>Volume m³</label><input class="e-volume" type="number" min="0" step="0.01" value="${data.volume??''}" placeholder="Facultatif"></div><button type="button" aria-label="Supprimer">×</button>`;div.querySelector('button').onclick=()=>div.remove();$('essences').append(div)}
+$('add-essence').onclick=()=>addEssence();
+function resetEntry(){ $('entry-form').reset();$('entry-id').value='';$('date').value=new Date().toISOString().slice(0,10);$('essences').innerHTML='';$('entry-title').textContent='Nouvelle journée de travail';refreshSelects()}
+$('reset-form').onclick=resetEntry;
+$('entry-form').onsubmit=e=>{e.preventDefault();const selected=[...$('workers').selectedOptions].map(o=>o.value);if(!selected.length){alert('Sélectionne au moins un bûcheron.');return}
+const rec={id:$('entry-id').value||crypto.randomUUID(),date:$('date').value,site:$('site').value,machine:$('machine').value,workers:selected,logs:+$('logs').value||0,cables:+$('cables').value||0,hours:+$('hours').value||0,volume:+$('volume').value||0,essences:[...$('essences').children].map(r=>({name:r.querySelector('.e-name').value,logs:+r.querySelector('.e-logs').value||0,volume:+r.querySelector('.e-volume').value||0})),notes:$('notes').value};
+const i=entries.findIndex(x=>x.id===rec.id);if(i>=0)entries[i]=rec;else entries.push(rec);save();resetEntry();show('agenda');alert('Journée enregistrée.')};
+function editEntry(id){const r=entries.find(x=>x.id===id);if(!r)return;show('saisie');refreshSelects();$('entry-id').value=r.id;$('date').value=r.date;$('site').value=r.site;$('machine').value=r.machine;[...$('workers').options].forEach(o=>o.selected=r.workers.includes(o.value));$('logs').value=r.logs;$('cables').value=r.cables;$('hours').value=r.hours;$('volume').value=r.volume;$('notes').value=r.notes||'';$('essences').innerHTML='';(r.essences||[]).forEach(addEssence);$('entry-title').textContent='Modifier la journée'}
+function deleteEntry(id){if(confirm('Supprimer cette journée ?')){entries=entries.filter(x=>x.id!==id);save()}}
+$('site-form').onsubmit=e=>{e.preventDefault();const r={id:$('site-id').value||crypto.randomUUID(),name:$('site-name').value.trim(),place:$('site-place').value.trim(),start:$('site-start').value,end:$('site-end').value};const i=sites.findIndex(x=>x.id===r.id);if(i>=0)sites[i]=r;else sites.push(r);save();$('site-form').reset();$('site-id').value=''};
+$('site-reset').onclick=()=>$('site-id').value='';
+function editSite(id){const s=sites.find(x=>x.id===id);$('site-id').value=s.id;$('site-name').value=s.name;$('site-place').value=s.place;$('site-start').value=s.start;$('site-end').value=s.end;show('chantiers')}
+function deleteSite(id){if(entries.some(e=>e.site===id)){alert('Ce chantier est utilisé dans une journée. Supprime ou modifie d’abord ces journées.');return}if(confirm('Supprimer ce chantier ?')){sites=sites.filter(s=>s.id!==id);save()}}
+$('worker-form').onsubmit=e=>{e.preventDefault();const r={id:$('worker-id').value||crypto.randomUUID(),name:$('worker-name').value.trim()};const i=workers.findIndex(x=>x.id===r.id);if(i>=0)workers[i]=r;else workers.push(r);save();$('worker-form').reset();$('worker-id').value=''};
+$('worker-reset').onclick=()=>$('worker-id').value='';
+function editWorker(id){const w=workers.find(x=>x.id===id);$('worker-id').value=w.id;$('worker-name').value=w.name;show('bucherons')}
+function deleteWorker(id){if(entries.some(e=>e.workers.includes(id))){alert('Ce bûcheron est utilisé dans une journée. Modifie d’abord ces journées.');return}if(confirm('Supprimer ce bûcheron ?')){workers=workers.filter(w=>w.id!==id);save()}}
+function render(){
+refreshSelects();
+$('site-list').innerHTML=sites.length?sites.map(s=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><div><b>${esc(s.name)}</b><div class="muted">${esc(s.place||'Localisation non renseignée')} · ${entries.filter(e=>e.site===s.id).length} journée(s)</div></div><div><button class="secondary" onclick="editSite('${s.id}')">Modifier</button> <button class="danger" onclick="deleteSite('${s.id}')">×</button></div></div>`).join():'<div class="empty">Aucun chantier enregistré.</div>';
+$('worker-list').innerHTML=workers.length?workers.map(w=>{const es=entries.filter(e=>e.workers.includes(w.id));return `<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><div><b>${esc(w.name)}</b><div class="muted">${es.length} journée(s) · ${fmt(es.reduce((a,e)=>a+e.logs,0))} grumes · ${fmt(es.reduce((a,e)=>a+e.volume,0))} m³</div></div><div><button class="secondary" onclick="editWorker('${w.id}')">Modifier</button> <button class="danger" onclick="deleteWorker('${w.id}')">×</button></div></div>`}).join():'<div class="empty">Aucun bûcheron enregistré.</div>';
+const totalDays=entries.reduce((a,e)=>a+e.workers.length,0),logs=entries.reduce((a,e)=>a+e.logs,0),vol=entries.reduce((a,e)=>a+e.volume,0),cab=entries.reduce((a,e)=>a+e.cables,0),hrs=entries.reduce((a,e)=>a+e.hours,0);
+$('s-days').textContent=fmt(totalDays);$('s-logs').textContent=fmt(logs);$('s-volume').textContent=fmt(vol)+' m³';$('s-cables').textContent=fmt(cab);$('s-hours').textContent=fmt(hrs)+' h';$('s-rate').textContent=fmt(totalDays?vol/totalDays:0)+' m³/j';$('s-sites').textContent=sites.filter(s=>!s.end||s.end>=new Date().toISOString().slice(0,10)).length;$('s-entries').textContent=entries.length;
+const sorted=[...entries].sort((a,b)=>b.date.localeCompare(a.date));
+$('recent').innerHTML=sorted.slice(0,5).map(e=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${e.date}</b> · ${esc(sites.find(s=>s.id===e.site)?.name||'Chantier supprimé')}<div class="muted">${fmt(e.logs)} grumes · ${fmt(e.volume)} m³ · ${fmt(e.cables)} câblages</div></div>`).join('')||'<div class="empty">Aucune journée saisie.</div>';
+$('machines-summary').innerHTML=machines.map(m=>{const a=entries.filter(e=>e.machine===m);return `<div class="row" style="padding:5px 0"><span>${m}</span><b>${fmt(a.reduce((n,e)=>n+e.volume,0))} m³ <small class="muted">(${a.length} j)</small></b></div>`}).join('');
+$('worker-summary').innerHTML=workers.map(w=>{const a=entries.filter(e=>e.workers.includes(w.id));return `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(w.name)}</span><b>${a.length} j · ${fmt(a.reduce((n,e)=>n+e.volume,0))} m³ · ${fmt(a.reduce((n,e)=>n+e.cables,0))} câbl.</b></div>`}).join('')||'<div class="empty">Ajoute des bûcherons pour voir le bilan.</div>';
+renderHistory();
+}
+function renderHistory(){const month=$('filter-month').value;const arr=[...entries].filter(e=>!month||e.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));$('history').innerHTML=arr.length?`<table><thead><tr><th>Date</th><th>Chantier</th><th>Bûcherons</th><th>Machine</th><th>Grumes</th><th>m³</th><th>Câbl.</th><th>Heures</th><th>Actions</th></tr></thead><tbody>${arr.map(e=>`<tr><td>${e.date}</td><td>${esc(sites.find(s=>s.id===e.site)?.name||'—')}</td><td>${e.workers.map(id=>esc(workers.find(w=>w.id===id)?.name||'—')).join(', ')}</td><td>${esc(e.machine)}</td><td>${fmt(e.logs)}</td><td>${fmt(e.volume)}</td><td>${fmt(e.cables)}</td><td>${fmt(e.hours)}</td><td><button class="secondary" onclick="editEntry('${e.id}')">Modifier</button> <button class="danger" onclick="deleteEntry('${e.id}')">×</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucune journée pour cette période.</div>'}
+$('filter-month').onchange=renderHistory;
+function csv(name,headers,rows){const content=[headers,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const blob=new Blob(['\ufeff'+content],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('export-entries').onclick=()=>csv('forest-pilot-journees.csv',['Date','Chantier','Commune','Bucherons','Machine','Grumes','Cablages','Heures machine','Volume m3','Details essences','Commentaires'],entries.map(e=>[e.date,sites.find(s=>s.id===e.site)?.name,sites.find(s=>s.id===e.site)?.place,e.workers.map(id=>workers.find(w=>w.id===id)?.name).join(', '),e.machine,e.logs,e.cables,e.hours,e.volume,(e.essences||[]).map(x=>`${x.name}: ${x.logs} grumes / ${x.volume} m3`).join(' | '),e.notes]));
+$('export-sites').onclick=()=>csv('forest-pilot-chantiers.csv',['Nom','Commune','Début','Fin'],sites.map(s=>[s.name,s.place,s.start,s.end]));
+$('export-workers').onclick=()=>csv('forest-pilot-bucherons.csv',['Nom','Jours','Grumes','Volume m3','Cablages'],workers.map(w=>{const a=entries.filter(e=>e.workers.includes(w.id));return [w.name,a.length,a.reduce((n,e)=>n+e.logs,0),a.reduce((n,e)=>n+e.volume,0),a.reduce((n,e)=>n+e.cables,0)]}));
+$('backup').onclick=()=>{const blob=new Blob([JSON.stringify({entries,sites,workers},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='forest-pilot-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)};
+$('restore').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data.entries)||!Array.isArray(data.sites)||!Array.isArray(data.workers))throw Error();if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){entries=data.entries;sites=data.sites;workers=data.workers;save();alert('Sauvegarde importée.')}}catch{alert('Fichier de sauvegarde invalide.')}e.target.value=''};
+$('date').value=new Date().toISOString().slice(0,10);
+render();refreshSelects();
+</script>
+</body></html>
